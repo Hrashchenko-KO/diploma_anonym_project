@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "silver-ripple-476422-h6",
+  "private_key_id": "8878e6ca31fdbe9734e6aba6632e378db6be4a54",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCNljRkLDDDwZG8\nPcbNLnwk5kn2Uojafuwv9g1gkxZCSNO2E6tTGvVx6hdP4M1gK5w+VZXDBs2n7Nt3\n8y4RdxEKGlgbK78pcBGdCt23e5Ng5HY1Ue6vW8YuG/6aomS5RO9Fs5dAOVoqsgp1\nxFx9VnG1wsaYirHmk2/wx65P1984BRnPLBLy/wNy0iz130WvajL7/FrYrFKWsG6B\n7llwZbOo30oQti1id1TLutpfZLbpO6NodP/ElOppUK+8Ml5QaIVYqhGukcdPmkVv\n0Ny32DshFH4aUa4GuuWxwqXjXrfZIlsDGoQyStrphCU5SPfsEARD9kPY2bJ3qvQ0\nPm9aVaV5AgMBAAECggEAArrMHMhLUmLXe/EW9Zq5Uv7Lmz+hGtFKnWwZeuyrB7Ee\nv8pmSa5h4AXa2DPl0b5Vf1AoGH/3lA65dnkOQNDyV6cFXtS7lUFvXX85ohF0WHBf\nJQ0E1IWo7vekM3gBCB9fm5DoUBkq91rCX93eyJ3TiGUObh9yaZcbF+HJpwlq6MoN\nCpxo68I3G4GDh7JaN+X4MHQfR+KDXGi+56rfkd5KbLN6J3WBF8+Mj3nZ704yY2bn\nvkJC6fCs940YtHtAylGs8bmB06RIc2sDJXH8pKM8Q4ktcAHeH7cEiTzJYxkggVAr\nmLXelZ6tg92Ibj+RQC7A0HTOUbS6pXow1/yK+ZEGuQKBgQDEbq0xc4mjOCTSjmBI\n0uQ1nO/RB1GcpVF5DdpAj8wdTNBCZD4o4tu5uDP93eja7b9UP9dZHyLsa12GbdQU\n6C5CS8j0Wv73NIWsD4bhqd3Y248jThEr0l0UD/tF57fynlv4QXs6U0kqXyslIBz5\nqz7L1ZNmf4Gd/TR02pkPi7PGVQKBgQC4hck7oEEHIvJvvLfWamo208qkW8eqgtMX\n0E/R0B2HkhMcjj9ghY5cXOPg1Icqk2KMUG2Y0+0y7dRP/TsUGwoWmOTaO1bSMUYf\n60DyUSshyTsAZUNrfswxAqnEtFRJWDgrq4tfc5G4IS6yIxmoMZ7fPVRsY/iuBCur\nLgGSCGBelQKBgFi46K86UUOQm0kjF6gs4Pi6PrN6C8ml/eugbyDUEkx1omcqYc0T\n0kzLP2h976va0J1cDIdrgdmpEOAkATPEPwigtE5yP1Emvu2dQb3xfItzd+5pV2Yk\nqPfj1AmaBMKn9kBmSyNn9NcXjyRAofW+/CkS+XXFR6U1dZkGFzYnUnbVAoGBAJEs\nKLMxlJexxf1lA1m9JU13eYGv97nN7ZhZusK+sszbfw/DVldxHBzMtDhJ3QIBLNJp\n4KARdBfSh2xbNeTOlTRMHBkaAGekfqBULSe39nBBapsYEF/9RVb12m041utRbffl\noeR5/1ZXPO7HsMLkLzNBhC82xArcmyK1MmUbE/61AoGAMHPC3WQ0tk50nAgzYduW\n8IakUn71fQYnxhTtO1pojR8c0Y0ANQ6ltjSzu8gxh76ZcwlJ4pA1Bxj2ljs32eDl\nVxa50EmTfWhfdAaUM49BszbDbMDO9uF46z98x+LOIYN+veYH3kiea2QjXP9+4Snu\nOY3QwmphsUPD2HLIPIaSvKA=\n-----END PRIVATE KEY-----\n",
+  "client_email": "kms-flask-service@silver-ripple-476422-h6.iam.gserviceaccount.com",
+  "client_id": "110729102038881665644",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/kms-flask-service%40silver-ripple-476422-h6.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}

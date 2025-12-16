@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · TailAdmin{% endblock %}
+{% block content %}
+
+<section class="space-y-6">
+
+  <!-- Заголовок -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-white text-lg font-semibold">Admin Dashboard</h1>
+      <p class="text-slate-400 text-xs mt-1">
+        Overview of employees and GDPR processing status.
+      </p>
+    </div>
+  </div>
+
+  <!-- Верхние карточки-метрики -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="rounded-lg border border-slate-700 bg-slate-900/70 px-4 py-3">
+      <div class="text-[11px] uppercase tracking-wide text-slate-400">Total employees</div>
+      <div class="mt-2 flex items-end justify-between">
+        <div class="text-2xl font-semibold text-white">{{ stats.total_employees }}</div>
+        <div class="text-xs text-slate-500">100%</div>
+      </div>
+    </div>
+
+    <div class="rounded-lg border border-emerald-700/60 bg-emerald-900/20 px-4 py-3">
+      <div class="text-[11px] uppercase tracking-wide text-emerald-300">Active employees</div>
+      <div class="mt-2 flex items-end justify-between">
+        <div class="text-2xl font-semibold text-emerald-300">{{ stats.active_employees }}</div>
+        <div class="text-xs text-emerald-200">
+          {% if stats.total_employees %}
+            {{ (stats.active_employees * 100 // stats.total_employees) }}%
+          {% else %}0%{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="rounded-lg border border-slate-700 bg-slate-900/70 px-4 py-3">
+      <div class="text-[11px] uppercase tracking-wide text-slate-400">Inactive employees</div>
+      <div class="mt-2 flex items-end justify-between">
+        <div class="text-2xl font-semibold text-slate-200">{{ stats.inactive_employees }}</div>
+        <div class="text-xs text-slate-500">
+          {% if stats.total_employees %}
+            {{ (stats.inactive_employees * 100 // stats.total_employees) }}%
+          {% else %}0%{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="rounded-lg border border-indigo-600/60 bg-indigo-900/30 px-4 py-3">
+      <div class="text-[11px] uppercase tracking-wide text-indigo-200">GDPR requested</div>
+      <div class="mt-2 flex flex-col gap-1">
+        <div class="flex items-end justify-between">
+          <div class="text-xl font-semibold text-indigo-100">{{ stats.gdpr_requested }}</div>
+          <div class="text-xs text-indigo-200">total</div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-200">
+          <span>Pending</span>
+          <span class="font-semibold text-amber-300">{{ stats.gdpr_pending }}</span>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-200">
+          <span>Processed</span>
+          <span class="font-semibold text-emerald-300">{{ stats.gdpr_processed }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Нижняя сетка с графиками -->
+  <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+    <!-- Столбчатый график по странам -->
+    <div class="rounded-lg border border-slate-700 bg-slate-900/70 p-4">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-semibold text-white">Employees by Country (Top 5)</h2>
+        <span class="text-[11px] text-slate-500">Headcount</span>
+      </div>
+      <div class="h-64">
+        <canvas id="countryChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Столбчатый график по уровням -->
+    <div class="rounded-lg border border-slate-700 bg-slate-900/70 p-4">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-semibold text-white">Employees by Title Level</h2>
+        <span class="text-[11px] text-slate-500">Headcount</span>
+      </div>
+      <div class="h-64">
+        <canvas id="levelChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Линейный график увольнений -->
+    <div class="rounded-lg border border-slate-700 bg-slate-900/70 p-4 xl:col-span-2">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-semibold text-white">Terminations by Month (last 12 months)</h2>
+        <span class="text-[11px] text-slate-500">Count</span>
+      </div>
+      <div class="h-64">
+        <canvas id="terminationChart"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  (function () {
+    const stats = {{ stats | tojson }};
+
+    const countryLabels = (stats.by_country || []).map(x => x.label);
+    const countryValues = (stats.by_country || []).map(x => x.value);
+
+    const levelLabels = (stats.by_title_level || []).map(x => x.label);
+    const levelValues = (stats.by_title_level || []).map(x => x.value);
+
+    const termLabels = (stats.terminations_by_month || []).map(x => x.label);
+    const termValues = (stats.terminations_by_month || []).map(x => x.value);
+
+    const commonOptions = {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: '#cbd5f5', font: { size: 11 } } },
+        tooltip: { mode: 'index', intersect: false },
+      },
+      scales: {
+        x: {
+          ticks: { color: '#94a3b8', font: { size: 11 } },
+          grid: { color: 'rgba(148, 163, 184, 0.2)' },
+        },
+        y: {
+          ticks: { color: '#94a3b8', font: { size: 11 } },
+          grid: { color: 'rgba(30, 41, 59, 0.9)' },
+        },
+      },
+    };
+
+    const countryCtx = document.getElementById('countryChart');
+    if (countryCtx) {
+      new Chart(countryCtx, {
+        type: 'bar',
+        data: {
+          labels: countryLabels,
+          datasets: [{
+            label: 'Employees',
+            data: countryValues,
+          }],
+        },
+        options: commonOptions,
+      });
+    }
+
+    const levelCtx = document.getElementById('levelChart');
+    if (levelCtx) {
+      new Chart(levelCtx, {
+        type: 'bar',
+        data: {
+          labels: levelLabels,
+          datasets: [{
+            label: 'Employees',
+            data: levelValues,
+          }],
+        },
+        options: commonOptions,
+      });
+    }
+
+    const termCtx = document.getElementById('terminationChart');
+    if (termCtx) {
+      new Chart(termCtx, {
+        type: 'line',
+        data: {
+          labels: termLabels,
+          datasets: [{
+            label: 'Terminations',
+            data: termValues,
+            fill: false,
+          }],
+        },
+        options: commonOptions,
+      });
+    }
+  })();
+</script>
+
+{% endblock %}

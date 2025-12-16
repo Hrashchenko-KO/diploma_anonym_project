@@ -1,0 +1,8 @@
+"id","name","sort_order","is_active"
+1,Lead,40,true
+2,Junior,10,true
+3,Head,60,true
+4,Principal,50,true
+5,Middle,20,true
+6,Senior,30,true
+9999,Erased by GDPR,0,false

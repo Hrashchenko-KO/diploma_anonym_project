@@ -1,0 +1,2 @@
+"user_id","employee_id","email","password_hash","is_active","created_at"
+1,E001221,admin@example.com,scrypt:32768:8:1$y6R2yNE0Se7CGFuc$3d97120077313e8221913025e4d28dbb95a0ef06cdd35c0f68b1943eac764b6a3d872689237783c88dbde0a5547941825fe704b0dd2a149304748992e097401c,true,2025-11-21 23:52:40.589 +0200

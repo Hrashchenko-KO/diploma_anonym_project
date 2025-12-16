@@ -1,0 +1,202 @@
+# =====================================================================
+#  Конфігураційний файл анонімізації / псевдонімізації даних (policy-as-code)
+#
+#  Цей файл визначає:
+#    1) Звідки обираються співробітники для GDPR-анонімізації
+#    2) Яку стратегію псевдонімізації employee_id застосовуємо
+#    3) Які таблиці та які колонки анонімізуються
+#    4) Куди записувати аудит щодо кожного запуску
+#
+#  Фреймворк автоматично:
+#    - читає дані з view (де є логіка активності співробітника)
+#    - оновлює реальні таблиці (employees, salaries, terminations)
+#    - замінює employee_id → UUID4
+#    - застосовує стратегії до колонок
+#    - тимчасово знімає та повертає FK
+#    - виставляє gdpr_processed та gdpr_processed_time у test.terminations
+#    - записує запис у таблицю аудиту
+#
+#  Приклад запуску:
+#      python anonymizer.py --yaml config/anonym_config.yaml
+#
+# =====================================================================
+
+
+
+# =====================================================================
+# 1. Вибір цільових співробітників для анонімізації
+#
+#  employee_table — фізична таблиця, в яку виконується UPDATE
+#  employee_view  — джерело для SELECT (view з логікою is_active)
+#
+#  termination_table — таблиця з GDPR-запитами
+#
+#  where_clause:
+#       Використовуються alias:
+#           e — це employee_view
+#           t — це termination_table
+#
+# =====================================================================
+
+target_selection:
+  employee_table: prj.employees               # фізична таблиця
+  employee_view: prj.v_employees_extended     # view для вибірки
+  termination_table: prj.terminations
+  employee_id_column: employee_id
+
+  # Обираємо лише:
+  #   - неактивних співробітників
+  #   - які подали GDPR-запит
+  where_clause: "e.is_active = FALSE AND (e.gdpr_requested = TRUE AND t.gdpr_processed = FALSE)"
+
+
+
+# =====================================================================
+# 2. Псевдонімізація ключа (employee_id)
+#
+#  Підтримується:
+#      strategy: uuid4
+#
+#  Для кожного employee_id формується новий UUID4.
+# =====================================================================
+
+id_pseudonymization:
+  strategy: uuid4
+
+
+
+# =====================================================================
+# 3. Логування GDPR-запусків
+#
+#  audit_log_table — таблиця в яку записуються логи запусків.
+#
+#  Очікується структура:
+#     log_id UUID (PK, default uuid_generate_v4())
+#     processed_count INT
+#     status TEXT
+#     duration_ms INT
+#     run_time TIMESTAMPTZ DEFAULT now()
+#
+# =====================================================================
+
+audit_log_table: prj.gdpr_run_log
+
+
+
+# =====================================================================
+# 4. Правила для таблиць
+#
+#  Для кожної таблиці:
+#     table: схема.таблиця
+#     id_column: колонка employee_id
+#     columns: список стратегій
+#
+#  Доступні стратегії:
+#     - mask_email
+#     - hash
+#     - token
+#     - age_band
+#     - date_band
+#     - nullify
+#     - generalize_country
+#     - set_value
+#
+# =====================================================================
+
+tables:
+
+
+  # -------------------------------------------------------------
+  # 4.1. test.employees — найбільше PII
+  # -------------------------------------------------------------
+  - table: prj.employees
+    id_column: employee_id
+
+    columns:
+
+      - name: first_name
+        strategy: set_value
+        params:
+          value: "Employee"
+
+      - name: last_name
+        strategy: token
+        params:
+          prefix: "LN_"
+
+      - name: email
+        strategy: mask_email
+        params:
+          prefix: "EMAIL_"
+          domain: "removed.gdpr"
+
+      - name: phone
+        strategy: token
+        params:
+          prefix: "TEL_"
+
+      - name: tax_id
+        strategy: hash
+        params:
+          use_random_salt: true
+
+      - name: birthday_date
+        strategy: age_band
+        params:
+          band_size: 30
+
+     # - name: country
+     #   strategy: generalize_country
+
+      - name: gender_id
+        strategy: set_value
+        params:
+          value: 99        # Erased by GDPR
+
+      - name: title_id
+        strategy: set_value
+        params:
+          value: 9999        # Erased by GDPR
+
+      - name: title_level_id
+        strategy: set_value
+        params:
+          value: 9999        # Erased by GDPR
+
+      - name: postal_code
+        strategy: nullify
+
+      - name: city
+        strategy: hash
+        params:
+          salt: "city_salt"
+          use_random_salt: false
+
+
+
+  # -------------------------------------------------------------
+  # 4.2. test.salaries — тут змінюємо лише employee_id
+  # -------------------------------------------------------------
+  - table: prj.salaries
+    id_column: employee_id
+    columns: []   # Порожній список означає: не чіпаємо інші колонки
+
+
+
+  # -------------------------------------------------------------
+  # 4.3. test.terminations — GDPR-дані
+  # -------------------------------------------------------------
+  - table: prj.terminations
+    id_column: employee_id
+
+    columns:
+
+      - name: term_date
+        strategy: date_band
+        params:
+          band_size_days: 30
+
+    #  - name: reason_id
+    #    strategy: set_value
+    #    params:
+    #      value: 9999

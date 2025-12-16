@@ -1,0 +1,582 @@
+{% extends "base.html" %}
+{% block title %}Profile · TailAdmin{% endblock %}
+{% block content %}
+
+<section class="space-y-6">
+
+  <!-- Back link -->
+  <div>
+    <a href="{{ url_for('tables') }}" class="inline-flex items-center text-xs text-slate-400 hover:text-slate-200">
+      ← Back to Tables
+    </a>
+  </div>
+
+  <!-- Header card -->
+  <div class="rounded-lg border border-slate-700 bg-slate-900/60 px-6 py-5 flex items-center justify-between">
+    <div class="flex items-center gap-4">
+      <div class="h-12 w-12 rounded-full bg-indigo-600 flex items-center justify-center text-white font-semibold text-lg">
+        {{ profile.initials }}
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-white text-lg font-semibold">{{ profile.full_name }}</h1>
+        </div>
+        <div class="text-slate-400 text-xs mt-1">
+          {{ profile.role }}{% if profile.location %} | {{ profile.location }}{% endif %}
+        </div>
+
+        <!-- динамический статус -->
+        <div class="mt-1 text-xs">
+          <span
+            class="inline-flex items-center gap-1
+                   {% if profile.is_active %}
+                     text-emerald-400
+                   {% else %}
+                     text-slate-400
+                   {% endif %}">
+            <span
+              class="h-2 w-2 rounded-full
+                     {% if profile.is_active %}bg-emerald-400{% else %}bg-slate-500{% endif %}">
+            </span>
+            {% if profile.is_active %}Active{% else %}Inactive{% endif %}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button
+        id="btnCompensation"
+        class="inline-flex items-center gap-1 rounded-md bg-amber-500/10 px-3 py-1.5 text-xs font-medium text-amber-300 border border-amber-500/40 hover:bg-amber-500/20">
+        <span class="text-sm">💰</span>
+        <span>Compensation</span>
+      </button>
+
+      <button
+        id="btnTerminate"
+        class="inline-flex items-center gap-1 rounded-md bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-300 border border-rose-500/40 hover:bg-rose-500/20">
+        <span class="text-sm">●</span>
+        <span>Terminate</span>
+      </button>
+
+      <button
+        id="btnEditProfile"
+        class="inline-flex items-center gap-1 rounded-md bg-slate-700/70 px-3 py-1.5 text-xs font-medium text-slate-100 border border-slate-500/60 hover:bg-slate-600">
+        <span class="text-sm">✏️</span>
+        <span>Edit</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Personal Information -->
+  <div class="rounded-lg border border-slate-700 bg-slate-900/60 p-6 space-y-4">
+    <div class="text-slate-400 text-sm uppercase tracking-wide">Personal Information</div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-sm text-slate-100">
+      <div>
+        <div class="text-xs text-slate-400 uppercase">First name</div>
+        <div>{{ profile.first_name }}</div>
+      </div>
+      <div>
+        <div class="text-xs text-slate-400 uppercase">Last name</div>
+        <div>{{ profile.last_name }}</div>
+      </div>
+      <div>
+        <div class="text-xs text-slate-400 uppercase">Email</div>
+        <div class="truncate">{{ profile.email }}</div>
+      </div>
+      <div>
+        <div class="text-xs text-slate-400 uppercase">Phone</div>
+        <div>{{ profile.phone }}</div>
+      </div>
+
+      <div>
+        <div class="text-xs text-slate-400 uppercase">Title</div>
+        <div>{{ profile.title }}</div>
+      </div>
+      <div>
+        <div class="text-xs text-slate-400 uppercase">Title level</div>
+        <div>{{ profile.title_level }}</div>
+      </div>
+      <div>
+        <div class="text-xs text-slate-400 uppercase">Gender</div>
+        <div>{{ profile.gender }}</div>
+      </div>
+      <div>
+        <div class="text-xs text-slate-400 uppercase">Birthday</div>
+        <div>{{ profile.birthday_date or '—' }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Address -->
+  <div class="rounded-lg border border-slate-700 bg-slate-900/60 p-6 space-y-4">
+    <div class="text-slate-400 text-sm uppercase tracking-wide">Address</div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-slate-100">
+      <div>
+        <div class="text-xs text-slate-400 uppercase">Country</div>
+        <div>{{ profile.country }}</div>
+      </div>
+      <div>
+        <div class="text-xs text-slate-400 uppercase">City / State</div>
+        <div>{{ profile.city }}</div>
+      </div>
+
+      <div>
+        <div class="text-xs text-slate-400 uppercase">Postal code</div>
+        <div>{{ profile.postal_code }}</div>
+      </div>
+      <div>
+        <div class="text-xs text-slate-400 uppercase">TAX ID</div>
+        <div>{{ profile.tax_id }}</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== MODALS ===================== -->
+
+<!-- Edit profile modal -->
+<div id="editModal"
+     class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black/60">
+  <div class="w-full max-w-3xl rounded-xl bg-slate-900 shadow-xl border border-slate-700">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-700">
+      <h2 class="text-sm font-semibold text-white">Edit Personal Information</h2>
+      <button id="editClose" class="text-slate-400 hover:text-slate-200 text-xl leading-none">&times;</button>
+    </div>
+
+    <div class="px-6 py-5 space-y-5 text-sm">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">First name</label>
+          <input id="editFirstName" type="text"
+                 class="w-full rounded-md bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-slate-100 outline-none"/>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Last name</label>
+          <input id="editLastName" type="text"
+                 class="w-full rounded-md bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-slate-100 outline-none"/>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Email</label>
+          <input id="editEmail" type="email"
+                 class="w-full rounded-md bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-slate-100 outline-none"/>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Phone</label>
+          <input id="editPhone" type="text"
+                 class="w-full rounded-md bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-slate-100 outline-none"/>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Title</label>
+          <select id="editTitle"
+                  class="w-full rounded-md bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-slate-100 outline-none">
+            <option value="">Select title...</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Title level</label>
+          <select id="editTitleLevel"
+                  class="w-full rounded-md bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-slate-100 outline-none">
+            <option value="">Select level...</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Gender</label>
+          <select id="editGender"
+                  class="w-full rounded-md bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-slate-100 outline-none">
+            <option value="">Select gender...</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Birthday (YYYY-MM-DD)</label>
+          <input id="editBirthday" type="date"
+                 class="w-full rounded-md bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-slate-100 outline-none"/>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Country</label>
+          <select id="editCountry"
+                  class="w-full rounded-md bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-slate-100 outline-none">
+            <option value="">Select country...</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">City / State</label>
+          <input id="editCity" type="text"
+                 class="w-full rounded-md bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-slate-100 outline-none"/>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Postal code</label>
+          <input id="editPostalCode" type="text"
+                 class="w-full rounded-md bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-slate-100 outline-none"/>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">TAX ID</label>
+          <input id="editTaxId" type="text"
+                 class="w-full rounded-md bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-slate-100 outline-none"/>
+        </div>
+      </div>
+
+      <div id="editError" class="text-xs text-rose-400 min-h-[1.25rem]"></div>
+    </div>
+
+    <div class="px-6 py-4 border-t border-slate-700 flex items-center justify-end gap-2">
+      <button id="editCancel"
+              class="px-4 py-2 rounded-md text-xs border border-slate-600 text-slate-200 hover:bg-slate-800">
+        Cancel
+      </button>
+      <button id="editSave"
+              class="px-4 py-2 rounded-md text-xs bg-indigo-600 text-white font-semibold hover:bg-indigo-500">
+        Save
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Compensation modal -->
+<div id="compModal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black/60">
+  <div class="w-full max-w-md rounded-xl bg-slate-900 border border-slate-700 shadow-xl">
+    <div class="flex items-center justify-between px-5 py-3 border-b border-slate-700">
+      <h2 class="text-sm font-semibold text-white">Compensation</h2>
+      <button id="compClose" class="text-slate-400 hover:text-slate-200 text-xl leading-none">&times;</button>
+    </div>
+    <div class="px-5 py-4 space-y-4 text-sm">
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Base salary</label>
+        <input id="compBase" type="number" step="0.01"
+               class="w-full rounded-md bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-slate-100 outline-none"/>
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Bonus amount</label>
+        <input id="compBonus" type="number" step="0.01"
+               class="w-full rounded-md bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-slate-100 outline-none"/>
+      </div>
+      <div id="compError" class="text-xs text-rose-400 min-h-[1.25rem]"></div>
+    </div>
+    <div class="px-5 py-3 border-t border-slate-700 flex items-center justify-end gap-2">
+      <button id="compCancel"
+              class="px-4 py-2 rounded-md text-xs border border-slate-600 text-slate-200 hover:bg-slate-800">
+        Cancel
+      </button>
+      <button id="compSave"
+              class="px-4 py-2 rounded-md text-xs bg-amber-500 text-slate-900 font-semibold hover:bg-amber-400">
+        Save
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Termination modal -->
+<div id="termModal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-black/60">
+  <div class="w-full max-w-md rounded-xl bg-slate-900 border border-slate-700 shadow-xl">
+    <div class="flex items-center justify-between px-5 py-3 border-b border-slate-700">
+      <h2 class="text-sm font-semibold text-white">Terminate Employee</h2>
+      <button id="termClose" class="text-slate-400 hover:text-slate-200 text-xl leading-none">&times;</button>
+    </div>
+    <div class="px-5 py-4 space-y-4 text-sm">
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Reason code</label>
+        <select id="termReason"
+                class="w-full rounded-md bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-slate-100 outline-none">
+          <option value="">Select reason...</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs text-slate-400 mb-1">Termination date</label>
+        <input id="termDate" type="date"
+               class="w-full rounded-md bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-slate-100 outline-none"/>
+      </div>
+      <div class="flex items-center gap-2">
+        <input id="termGdpr" type="checkbox"
+               class="h-4 w-4 rounded border-slate-600 bg-slate-800 text-indigo-500"/>
+        <span class="text-xs text-slate-200">Request GDPR erasure</span>
+      </div>
+      <div id="termError" class="text-xs text-rose-400 min-h-[1.25rem]"></div>
+    </div>
+    <div class="px-5 py-3 border-t border-slate-700 flex items-center justify-end gap-2">
+      <button id="termCancel"
+              class="px-4 py-2 rounded-md text-xs border border-slate-600 text-slate-200 hover:bg-slate-800">
+        Cancel
+      </button>
+      <button id="termSave"
+              class="px-4 py-2 rounded-md text-xs bg-rose-600 text-white font-semibold hover:bg-rose-500">
+        Terminate
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const employeeId = "{{ profile.employee_id }}";
+
+    // ---------- helpers ----------
+    function show(el) { el.classList.remove("hidden"); }
+    function hide(el) { el.classList.add("hidden"); }
+
+    // ---------- EDIT PROFILE ----------
+    const editModal = document.getElementById("editModal");
+    const btnEdit = document.getElementById("btnEditProfile");
+    const editClose = document.getElementById("editClose");
+    const editCancel = document.getElementById("editCancel");
+    const editSave = document.getElementById("editSave");
+    const editError = document.getElementById("editError");
+
+    const fFirst = document.getElementById("editFirstName");
+    const fLast = document.getElementById("editLastName");
+    const fEmail = document.getElementById("editEmail");
+    const fPhone = document.getElementById("editPhone");
+    const fTitle = document.getElementById("editTitle");
+    const fTitleLevel = document.getElementById("editTitleLevel");
+    const fGender = document.getElementById("editGender");
+    const fBirthday = document.getElementById("editBirthday");
+    const fCountry = document.getElementById("editCountry");
+    const fCity = document.getElementById("editCity");
+    const fPostal = document.getElementById("editPostalCode");
+    const fTaxId = document.getElementById("editTaxId");
+
+    // заполнение полей текущими значениями
+    function fillEditFields() {
+      fFirst.value = "{{ profile.first_name|e }}";
+      fLast.value = "{{ profile.last_name|e }}";
+      fEmail.value = "{{ profile.email|e }}";
+      fPhone.value = "{{ profile.phone|e }}";
+      fBirthday.value = "{{ profile.birthday_date or '' }}";
+      fCity.value = "{{ profile.city|e }}";
+      fPostal.value = "{{ profile.postal_code|e }}";
+      fTaxId.value = "{{ profile.tax_id|e }}";
+    }
+
+    // загрузка справочников (gender, title, level, country)
+    async function loadDictionariesForEdit() {
+      try {
+        const [gRes, tRes, lRes, cRes] = await Promise.all([
+          fetch("{{ url_for('api_genders') }}"),
+          fetch("{{ url_for('api_titles') }}"),
+          fetch("{{ url_for('api_title_levels') }}"),
+          fetch("{{ url_for('api_countries') }}"),
+        ]);
+
+        const [gData, tData, lData, cData] = await Promise.all([
+          gRes.json(),
+          tRes.json(),
+          lRes.json(),
+          cRes.json(),
+        ]);
+
+        function fillSelect(select, items, currentText) {
+          select.innerHTML = '<option value="">Select...</option>';
+          items.forEach(it => {
+            const opt = document.createElement("option");
+            opt.value = it.id;
+            opt.textContent = it.name;
+            if (currentText && currentText === it.name) {
+              opt.selected = true;
+            }
+            select.appendChild(opt);
+          });
+        }
+
+        fillSelect(fGender, gData.data || [], "{{ profile.gender|e }}");
+        fillSelect(fTitle, tData.data || [], "{{ profile.title|e }}");
+        fillSelect(fTitleLevel, lData.data || [], "{{ profile.title_level|e }}");
+        fillSelect(fCountry, cData.data || [], "{{ profile.country|e }}");
+      } catch (e) {
+        console.error(e);
+        editError.textContent = "Failed to load lookup values.";
+      }
+    }
+
+    btnEdit.addEventListener("click", async () => {
+      editError.textContent = "";
+      fillEditFields();
+      await loadDictionariesForEdit();
+      show(editModal);
+    });
+    [editClose, editCancel].forEach(b => b.addEventListener("click", () => hide(editModal)));
+
+    editSave.addEventListener("click", async () => {
+      editError.textContent = "";
+
+      const payload = {
+        first_name: fFirst.value.trim(),
+        last_name: fLast.value.trim(),
+        email: fEmail.value.trim(),
+        phone: fPhone.value.trim(),
+        title_id: fTitle.value || null,
+        title_level_id: fTitleLevel.value || null,
+        gender_id: fGender.value || null,
+        birthday_date: fBirthday.value || null,
+        country: fCountry.value || null,
+        city: fCity.value.trim() || null,
+        postal_code: fPostal.value.trim() || null,
+        tax_id: fTaxId.value.trim() || null,
+      };
+
+      try {
+        const resp = await fetch(`/api/employee/${employeeId}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) {
+          editError.textContent = data.error || "Failed to save changes.";
+          return;
+        }
+        window.location.reload();
+      } catch (e) {
+        console.error(e);
+        editError.textContent = String(e);
+      }
+    });
+
+    // ---------- COMPENSATION ----------
+    const compModal = document.getElementById("compModal");
+    const btnComp = document.getElementById("btnCompensation");
+    const compClose = document.getElementById("compClose");
+    const compCancel = document.getElementById("compCancel");
+    const compSave = document.getElementById("compSave");
+    const compBase = document.getElementById("compBase");
+    const compBonus = document.getElementById("compBonus");
+    const compError = document.getElementById("compError");
+
+    btnComp.addEventListener("click", async () => {
+      compError.textContent = "";
+      try {
+        const resp = await fetch(`/api/employee/${employeeId}/compensation`);
+        const data = await resp.json();
+        if (resp.ok && data.ok) {
+          compBase.value = data.data.base_salary ?? "";
+          compBonus.value = data.data.bonus_amount ?? "";
+        } else {
+          compError.textContent = data.error || "Failed to load compensation.";
+        }
+      } catch (e) {
+        compError.textContent = String(e);
+      }
+      show(compModal);
+    });
+    [compClose, compCancel].forEach(b => b.addEventListener("click", () => hide(compModal)));
+
+    compSave.addEventListener("click", async () => {
+      compError.textContent = "";
+      const payload = {
+        base_salary: compBase.value,
+        bonus_amount: compBonus.value,
+      };
+      try {
+        const resp = await fetch(`/api/employee/${employeeId}/compensation`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) {
+          compError.textContent = data.error || "Failed to save compensation.";
+          return;
+        }
+        hide(compModal);
+      } catch (e) {
+        compError.textContent = String(e);
+      }
+    });
+
+    // ---------- TERMINATION ----------
+    const termModal = document.getElementById("termModal");
+    const btnTerm = document.getElementById("btnTerminate");
+    const termClose = document.getElementById("termClose");
+    const termCancel = document.getElementById("termCancel");
+    const termSave = document.getElementById("termSave");
+    const termReason = document.getElementById("termReason");
+    const termDate = document.getElementById("termDate");
+    const termGdpr = document.getElementById("termGdpr");
+    const termError = document.getElementById("termError");
+
+    async function loadTerminationReasons() {
+      try {
+        const resp = await fetch("{{ url_for('api_termination_reasons') }}");
+        const data = await resp.json();
+        termReason.innerHTML = '<option value="">Select reason...</option>';
+
+        if (resp.ok && data.ok) {
+          (data.data || []).forEach(r => {
+            // r: { id, code, description }
+            const opt = document.createElement("option");
+            opt.value = r.id;
+            opt.textContent = r.description || r.code || `Reason #${r.id}`;
+            termReason.appendChild(opt);
+          });
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    btnTerm.addEventListener("click", async () => {
+      termError.textContent = "";
+      termDate.value = "";
+      termGdpr.checked = false;
+      await loadTerminationReasons();
+      show(termModal);
+    });
+
+    [termClose, termCancel].forEach(b => b.addEventListener("click", () => hide(termModal)));
+
+    termSave.addEventListener("click", async () => {
+      termError.textContent = "";
+
+      const reasonVal = termReason.value;
+      const dateVal = termDate.value;
+
+      if (!reasonVal) {
+        termError.textContent = "Please select termination reason.";
+        return;
+      }
+      if (!dateVal) {
+        termError.textContent = "Please select termination date.";
+        return;
+      }
+
+      const payload = {
+        reason_id: parseInt(reasonVal, 10),
+        term_date: dateVal,
+        gdpr_requested: termGdpr.checked,
+      };
+
+      try {
+        const resp = await fetch(`/api/employee/${employeeId}/terminate`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) {
+          termError.textContent = data.error || "Failed to terminate.";
+          return;
+        }
+        window.location.reload();
+      } catch (e) {
+        termError.textContent = String(e);
+      }
+    });
+  })();
+</script>
+
+{% endblock %}

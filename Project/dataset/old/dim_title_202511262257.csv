@@ -1,0 +1,20 @@
+"id","name","is_active"
+1,Data Engineer,true
+2,Fullstack Engineer,true
+3,UI/UX Designer,true
+4,SRE,true
+5,Cloud Engineer,true
+6,Frontend Engineer,true
+7,Support Engineer,true
+8,QA Engineer,true
+9,Software Engineer,true
+10,Project Manager,true
+11,ML Engineer,true
+12,DevOps Engineer,true
+13,Product Manager,true
+14,Security Engineer,true
+15,Backend Engineer,true
+16,Data Scientist,true
+17,Business Analyst,true
+18,Database Administrator,true
+9999,Erased by GDPR,false

@@ -1,0 +1,514 @@
+{% extends "base.html" %}
+{% block title %}Users · TailAdmin{% endblock %}
+
+{# Макрос для кликабельных сортируемых заголовков #}
+{% macro sort_header(label, col_key) -%}
+  {%- set is_active = (sort_by == col_key) -%}
+  {%- set next_dir = 'desc' if is_active and sort_dir == 'asc' else 'asc' -%}
+  <a
+    href="{{ url_for('tables',
+                     page=1,
+                     q=q,
+                     sort=col_key,
+                     dir=next_dir) }}"
+    class="inline-flex items-center gap-1 cursor-pointer select-none"
+  >
+    <span>{{ label }}</span>
+    <span class="text-[10px] text-slate-400">
+      {%- if is_active -%}
+        {{ '▲' if sort_dir == 'asc' else '▼' }}
+      {%- else -%}
+        ⇅
+      {%- endif -%}
+    </span>
+  </a>
+{%- endmacro %}
+
+{% block content %}
+
+<section class="space-y-4">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+    <div class="text-white font-medium text-[15px]">User Directory</div>
+
+    <div class="mt-3 sm:mt-0 flex items-center gap-2">
+      <form method="get" action="{{ url_for('tables') }}" class="flex items-center gap-2">
+        <input type="hidden" name="sort" value="{{ sort_by }}">
+        <input type="hidden" name="dir" value="{{ sort_dir }}">
+        <input
+          type="text"
+          name="q"
+          value="{{ q }}"
+          class="bg-slate-800 border border-slate-700 rounded px-3 py-1.5 text-[13px] text-slate-200 placeholder-slate-500 outline-none"
+          placeholder="Search user..."
+        />
+        <button
+          type="submit"
+          class="text-[12px] rounded-md border border-slate-600/60 bg-slate-700/40 px-3 py-1.5 font-medium text-slate-200 hover:bg-slate-600/40"
+        >
+          Search
+        </button>
+      </form>
+
+      <!-- New user button -->
+      <button
+        id="btnNewUser"
+        type="button"
+        class="text-[12px] rounded-md border border-emerald-500/70 bg-emerald-600/80 px-3 py-1.5 font-medium text-white hover:bg-emerald-500 flex items-center gap-1"
+      >
+        <span class="inline-block h-3 w-3 rounded-sm bg-white text-emerald-600 flex items-center justify-center text-[11px] leading-none">+</span>
+        <span>New user</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="rounded-lg border border-slate-800 bg-slate-800/50 overflow-x-auto">
+    <table class="min-w-full divide-y divide-slate-700 text-sm">
+      <thead class="bg-slate-800/70 text-slate-400 uppercase text-[11px] tracking-wide">
+        <tr>
+          <th class="px-4 py-3 text-left">
+            {{ sort_header('Full Name', 'full_name') }}
+          </th>
+          <th class="px-4 py-3 text-left">
+            {{ sort_header('Status', 'status') }}
+          </th>
+          <th class="px-4 py-3 text-left">
+            {{ sort_header('Title', 'title') }}
+          </th>
+          <th class="px-4 py-3 text-left">
+            {{ sort_header('Title Level', 'title_level') }}
+          </th>
+          <th class="px-4 py-3 text-left">
+            {{ sort_header('Country', 'country') }}
+          </th>
+          <th class="px-4 py-3 text-left">
+            {{ sort_header('City', 'city') }}
+          </th>
+          <th class="px-4 py-3 text-left">
+            {{ sort_header('End Date', 'end_date') }}
+          </th>
+          <th class="px-4 py-3 text-left">
+            {{ sort_header('GDPR Requested', 'gdpr_requested') }}
+          </th>
+          <th class="px-4 py-3 text-left">
+            {{ sort_header('GDPR Processed', 'gdpr_processed') }}
+          </th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-700 text-slate-300">
+        {% for u in users %}
+        <tr class="hover:bg-slate-700/40">
+          <td class="px-4 py-2 font-medium text-indigo-400 hover:underline">
+            <a href="{{ url_for('profile_detail', employee_id=u.employee_id) }}">{{ u.full_name }}</a>
+          </td>
+          <td class="px-4 py-2">
+            <span class="inline-flex items-center gap-1">
+              <span class="h-2 w-2 rounded-full {{ 'bg-green-400' if u.is_active else 'bg-slate-500' }}"></span>
+              {{ 'Active' if u.is_active else 'Inactive' }}
+            </span>
+          </td>
+          <td class="px-4 py-2">{{ u.title }}</td>
+          <td class="px-4 py-2 text-indigo-400">{{ u.title_level }}</td>
+          <td class="px-4 py-2">{{ u.country }}</td>
+          <td class="px-4 py-2">{{ u.city }}</td>
+          <td class="px-4 py-2">{{ u.end_date or '—' }}</td>
+          <td class="px-4 py-2">{{ u.gdpr_requested or '—' }}</td>
+          <td class="px-4 py-2">{{ u.gdpr_processed or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="text-[12px] text-slate-500 flex items-center justify-between">
+    <div>{{ users|length }} items shown (total: {{ total }})</div>
+    <div class="flex gap-2">
+      {% if page_num > 1 %}
+        <a
+          href="{{ url_for('tables', page=page_num-1, q=q, sort=sort_by, dir=sort_dir) }}"
+          class="px-2 py-1 rounded border border-slate-700 text-slate-400 text-[12px] hover:bg-slate-800/60"
+        >&lt;</a>
+      {% else %}
+        <span class="px-2 py-1 rounded border border-slate-800 text-slate-600">&lt;</span>
+      {% endif %}
+      <span class="px-2 py-1 rounded border border-slate-700 text-slate-200 bg-slate-700/60 text-[12px]">{{ page_num }}</span>
+      {% if page_num < pages_total %}
+        <a
+          href="{{ url_for('tables', page=page_num+1, q=q, sort=sort_by, dir=sort_dir) }}"
+          class="px-2 py-1 rounded border border-slate-700 text-slate-400 text-[12px] hover:bg-slate-800/60"
+        >&gt;</a>
+      {% else %}
+        <span class="px-2 py-1 rounded border border-slate-800 text-slate-600">&gt;</span>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- New User Modal -->
+<div
+  id="newUserModal"
+  class="fixed inset-0 z-40 hidden items-center justify-center bg-black/60"
+  aria-hidden="true"
+>
+  <div class="w-full max-w-4xl rounded-lg bg-slate-900 border border-slate-700 shadow-xl">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-slate-700">
+      <h2 class="text-sm font-semibold text-white">Create New User</h2>
+      <button
+        type="button"
+        id="btnNewUserClose"
+        class="h-7 w-7 rounded-md bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center"
+      >
+        ✕
+      </button>
+    </div>
+
+    <form id="newUserForm" class="px-5 py-4 space-y-6">
+      <!-- Basic info -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-[11px] uppercase tracking-wide text-slate-400 mb-1">First name</label>
+          <input
+            name="first_name"
+            type="text"
+            required
+            class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-slate-100 outline-none focus:border-indigo-500"
+          />
+        </div>
+        <div>
+          <label class="block text-[11px] uppercase tracking-wide text-slate-400 mb-1">Last name</label>
+          <input
+            name="last_name"
+            type="text"
+            required
+            class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-slate-100 outline-none focus:border-indigo-500"
+          />
+        </div>
+        <div>
+          <label class="block text-[11px] uppercase tracking-wide text-slate-400 mb-1">Email</label>
+          <input
+            name="email"
+            type="email"
+            required
+            class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-slate-100 outline-none focus:border-indigo-500"
+          />
+        </div>
+        <div>
+          <label class="block text-[11px] uppercase tracking-wide text-slate-400 mb-1">Phone</label>
+          <input
+            name="phone"
+            type="text"
+            class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-slate-100 outline-none focus:border-indigo-500"
+          />
+        </div>
+      </div>
+
+      <!-- Title / gender / birthday -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-[11px] uppercase tracking-wide text-slate-400 mb-1">Title</label>
+          <select
+            id="nuTitle"
+            name="title_id"
+            required
+            class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-slate-100 outline-none focus:border-indigo-500"
+          >
+            <option value="" disabled selected>Choose title…</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] uppercase tracking-wide text-slate-400 mb-1">Title level</label>
+          <select
+            id="nuTitleLevel"
+            name="title_level_id"
+            required
+            class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-slate-100 outline-none focus:border-indigo-500"
+          >
+            <option value="" disabled selected>Choose title level…</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] uppercase tracking-wide text-slate-400 mb-1">Gender</label>
+          <select
+            id="nuGender"
+            name="gender_id"
+            class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-slate-100 outline-none focus:border-indigo-500"
+          >
+            <option value="" disabled selected>Choose gender…</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] uppercase tracking-wide text-slate-400 mb-1">Birthday (YYYY-MM-DD)</label>
+          <input
+            name="birthday_date"
+            type="date"
+            class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-slate-100 outline-none focus:border-indigo-500"
+          />
+        </div>
+      </div>
+
+      <!-- Address -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-[11px] uppercase tracking-wide text-slate-400 mb-1">Country</label>
+          <select
+            id="nuCountry"
+            name="country"
+            required
+            class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-slate-100 outline-none focus:border-indigo-500"
+          >
+            <option value="" disabled selected>Choose country…</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] uppercase tracking-wide text-slate-400 mb-1">City/State</label>
+          <input
+            name="city"
+            type="text"
+            class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-slate-100 outline-none focus:border-indigo-500"
+          />
+        </div>
+        <div>
+          <label class="block text-[11px] uppercase tracking-wide text-slate-400 mb-1">Postal code</label>
+          <input
+            name="postal_code"
+            type="text"
+            class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-slate-100 outline-none focus:border-indigo-500"
+          />
+        </div>
+        <div>
+          <label class="block text-[11px] uppercase tracking-wide text-slate-400 mb-1">TAX ID</label>
+          <input
+            name="tax_id"
+            type="text"
+            class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-slate-100 outline-none focus:border-indigo-500"
+          />
+        </div>
+      </div>
+
+      <!-- Active -->
+      <div class="flex items-center gap-2">
+        <input
+          id="nuIsActive"
+          name="is_active"
+          type="checkbox"
+          class="h-4 w-4 rounded border-slate-600 bg-slate-900 text-emerald-500"
+          checked
+        />
+        <label for="nuIsActive" class="text-[13px] text-slate-200">Active</label>
+      </div>
+
+      <!-- Compensation -->
+      <div class="border border-slate-700 rounded-md p-3 space-y-3">
+        <div class="text-[11px] uppercase tracking-wide text-slate-400 font-medium">
+          Compensation (optional)
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[11px] uppercase tracking-wide text-slate-400 mb-1">Base salary</label>
+            <input
+              name="base_salary"
+              type="number"
+              step="0.01"
+              min="0"
+              class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-slate-100 outline-none focus:border-indigo-500"
+            />
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-wide text-slate-400 mb-1">Bonus amount</label>
+            <input
+              name="bonus_amount"
+              type="number"
+              step="0.01"
+              min="0"
+              class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-slate-100 outline-none focus:border-indigo-500"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+        <button
+          type="button"
+          id="btnNewUserCancel"
+          class="px-4 py-2 rounded-md border border-slate-700 text-[13px] text-slate-200 hover:bg-slate-800/70"
+        >
+          Cancel
+        </button>
+        <button
+          type="submit"
+          class="px-4 py-2 rounded-md bg-emerald-600 text-[13px] font-medium text-white hover:bg-emerald-500"
+        >
+          Create
+        </button>
+      </div>
+
+      <p id="newUserError" class="text-xs text-red-400 hidden"></p>
+    </form>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const modal = document.getElementById("newUserModal");
+    const openBtn = document.getElementById("btnNewUser");
+    const closeBtn = document.getElementById("btnNewUserClose");
+    const cancelBtn = document.getElementById("btnNewUserCancel");
+    const form = document.getElementById("newUserForm");
+    const errorEl = document.getElementById("newUserError");
+
+    const selCountry = document.getElementById("nuCountry");
+    const selGender = document.getElementById("nuGender");
+    const selTitle = document.getElementById("nuTitle");
+    const selLevel = document.getElementById("nuTitleLevel");
+
+    function openModal() {
+      if (!modal) return;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      loadLookups();
+    }
+
+    function closeModal() {
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      if (form) form.reset();
+      if (errorEl) {
+        errorEl.classList.add("hidden");
+        errorEl.textContent = "";
+      }
+    }
+
+    function fillSelect(selectEl, items, placeholderText) {
+      if (!selectEl) return;
+
+      const firstOpt = selectEl.options[0];
+      selectEl.innerHTML = "";
+      if (firstOpt && firstOpt.value === "") {
+        selectEl.appendChild(firstOpt);
+      } else if (placeholderText) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.disabled = true;
+        opt.selected = true;
+        opt.textContent = placeholderText;
+        selectEl.appendChild(opt);
+      }
+
+      (items || []).forEach((item) => {
+        const opt = document.createElement("option");
+        if (typeof item === "string") {
+          opt.value = item;
+          opt.textContent = item;
+        } else {
+          opt.value = item.id;
+          opt.textContent = item.name;
+        }
+        selectEl.appendChild(opt);
+      });
+    }
+
+    async function loadLookups() {
+      try {
+        const [cRes, gRes, tRes, lRes] = await Promise.all([
+          fetch("/api/countries"),
+          fetch("/api/genders"),
+          fetch("/api/titles"),
+          fetch("/api/title-levels"),
+        ]);
+
+        const [cJson, gJson, tJson, lJson] = await Promise.all([
+          cRes.json(),
+          gRes.json(),
+          tRes.json(),
+          lRes.json(),
+        ]);
+
+        if (!cJson.ok) throw new Error(cJson.error || "Failed to load countries");
+        if (!gJson.ok) throw new Error(gJson.error || "Failed to load genders");
+        if (!tJson.ok) throw new Error(tJson.error || "Failed to load titles");
+        if (!lJson.ok) throw new Error(lJson.error || "Failed to load title levels");
+
+        fillSelect(selCountry, cJson.data || [], "Choose country…");
+        fillSelect(selGender, gJson.data || [], "Choose gender…");
+        fillSelect(selTitle, tJson.data || [], "Choose title…");
+        fillSelect(selLevel, lJson.data || [], "Choose title level…");
+      } catch (err) {
+        console.error(err);
+        if (errorEl) {
+          errorEl.classList.remove("hidden");
+          errorEl.textContent = "Failed to load lookup data: " + (err.message || err);
+        }
+      }
+    }
+
+    async function handleSubmit(e) {
+      e.preventDefault();
+      if (!form) return;
+
+      const fd = new FormData(form);
+      const payload = Object.fromEntries(fd.entries());
+
+      // нормализуем флажок активности
+      payload.is_active = fd.get("is_active") ? true : false;
+
+      // пустые строки -> null
+      ["birthday_date", "postal_code", "tax_id", "base_salary", "bonus_amount"].forEach((k) => {
+        if (payload[k] === "") payload[k] = null;
+      });
+
+      if (payload.base_salary != null && payload.base_salary !== "") {
+        payload.base_salary = Number(payload.base_salary);
+      }
+      if (payload.bonus_amount != null && payload.bonus_amount !== "") {
+        payload.bonus_amount = Number(payload.bonus_amount);
+      }
+
+      try {
+        const res = await fetch("/api/employees", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        const json = await res.json();
+        if (!res.ok || !json.ok) {
+          throw new Error(json.error || "Failed to create user");
+        }
+
+        // успех — обновляем страницу, чтобы увидеть нового пользователя
+        window.location.reload();
+      } catch (err) {
+        console.error(err);
+        if (errorEl) {
+          errorEl.classList.remove("hidden");
+          errorEl.textContent = err.message || "Error while creating user";
+        }
+      }
+    }
+
+    if (openBtn) openBtn.addEventListener("click", openModal);
+    if (closeBtn) closeBtn.addEventListener("click", closeModal);
+    if (cancelBtn) cancelBtn.addEventListener("click", closeModal);
+    if (form) form.addEventListener("submit", handleSubmit);
+
+    // закрытие по Esc
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal && !modal.classList.contains("hidden")) {
+        closeModal();
+      }
+    });
+
+    // клик по фону
+    if (modal) {
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal();
+      });
+    }
+  })();
+</script>
+
+{% endblock %}

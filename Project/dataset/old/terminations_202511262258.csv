@@ -1,0 +1,6 @@
+"termination_id","employee_id","term_date","gdpr_requested","gdpr_requested_time","gdpr_processed","gdpr_processed_time","reason_id"
+"823467c0-753e-4884-a54c-1aee28c896cc",E005354,2025-11-10,true,2025-11-10 22:20:17.636,false,,3
+e2e0c367-c219-4985-a8e1-422f04439a7c,E010003,2025-11-20,true,2025-11-18 22:50:40.627,false,,4
+ee0bf7ba-21fd-4199-b04f-9be767697e5c,E009704,2025-11-23,true,2025-11-22 21:22:34.570,false,,1
+b250f132-23de-4594-ae5c-6e2e762a8259,E007705,2022-01-01,false,,false,,1
+ab9c38f9-8729-449f-bc7f-7446602958bd,E006756,2025-10-20,false,,false,,4

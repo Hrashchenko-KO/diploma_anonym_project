@@ -1,0 +1,8 @@
+"id","code","description","is_active"
+1,resignation,Employee resigned voluntarily,true
+2,layoff,Position eliminated / staff reduction,true
+3,performance,Termination due to low performance,true
+4,project_end,Contract or project ended,true
+5,misconduct,Behavioral or disciplinary misconduct,true
+6,other,Other reason,true
+9999,Erased by GDPR,Erased by GDPR,false

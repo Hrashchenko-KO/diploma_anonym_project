@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Login · AnonimProject{% endblock %}
+
+{% block content %}
+<div class="min-h-[calc(100vh-64px)] flex items-center justify-center">
+  <div class="w-full max-w-md rounded-xl border border-slate-800 bg-slate-900/80 p-8 shadow-lg">
+    <h1 class="text-xl font-semibold text-slate-50 mb-6 text-center">
+      Sign in to Admin Panel
+    </h1>
+
+    {% if error %}
+      <div class="mb-4 rounded border border-red-500/60 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+        {{ error }}
+      </div>
+    {% endif %}
+
+    <form method="post" class="space-y-4">
+      <div>
+        <label class="block text-xs font-medium text-slate-400 mb-1">Email</label>
+        <input
+          type="email"
+          name="email"
+          required
+          autocomplete="username"
+          class="w-full rounded border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 outline-none focus:border-indigo-500"
+          placeholder="you@example.com"
+        />
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-slate-400 mb-1">Password</label>
+        <input
+          type="password"
+          name="password"
+          required
+          autocomplete="current-password"
+          class="w-full rounded border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-100 outline-none focus:border-indigo-500"
+          placeholder="••••••••"
+        />
+      </div>
+
+      <button
+        type="submit"
+        class="mt-2 inline-flex w-full items-center justify-center rounded-md bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-500 focus:outline-none"
+      >
+        Sign in
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
